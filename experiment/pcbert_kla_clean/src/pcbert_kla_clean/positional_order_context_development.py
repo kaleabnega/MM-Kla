@@ -100,6 +100,10 @@ class OrderContextPositionalBranch(PositionalSequenceBranch):
         positions = torch.arange(51, device=local_tokens.device)
         return self.residue(local_tokens) + self.position(positions)[None, :, :]
 
+    def make_global_query(self, center: torch.Tensor,
+                          local_context: torch.Tensor) -> torch.Tensor:
+        return self.global_query(center)
+
     def forward(self, local_tokens: torch.Tensor, proteins: torch.Tensor,
                 lengths: torch.Tensor, site_positions: torch.Tensor) -> torch.Tensor:
         embedded = self.encode_local(local_tokens)
@@ -110,7 +114,7 @@ class OrderContextPositionalBranch(PositionalSequenceBranch):
         local_context = (weights * states).sum(dim=1)
         global_tokens = self.encode_context(proteins, lengths, site_positions, center)
         global_context, _ = self.global_attention(
-            self.global_query(center)[:, None, :], global_tokens, global_tokens,
+            self.make_global_query(center, local_context)[:, None, :], global_tokens, global_tokens,
             key_padding_mask=self.global_padding_mask(proteins, lengths, site_positions),
             need_weights=False,
         )
