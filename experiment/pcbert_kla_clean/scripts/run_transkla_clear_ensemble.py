@@ -39,7 +39,7 @@ def fold_rows(train_rows, validation_rows, outer_train, held_idx, inner_train,
 
 def fit(author, proteins, train_rows, score_rows, output_dir: Path, device,
         seed: int, max_epochs: int, patience: int, batch_size: int, workers: int,
-        fixed_epochs: int | None = None):
+        fixed_epochs: int | None = None, min_delta: float = 0.002):
     author.set_seed(seed)
     output_dir.mkdir(parents=True, exist_ok=False)
     data_dir = write_inputs(output_dir, {"train": train_rows, "validation": score_rows},
@@ -67,7 +67,7 @@ def fit(author, proteins, train_rows, score_rows, output_dir: Path, device,
         _, labels, scores = author.run_epoch(model, score_loader, device)
         model.load_state_dict(current)
         ap = compute_binary_metrics(labels, scores)["AUPRC"]
-        if ap > best_ap + 0.002:
+        if ap > best_ap + min_delta:
             best_epoch, best_ap, stale = epoch, ap, 0
         else:
             stale += 1
