@@ -26,7 +26,7 @@ class PLMLocalOrderContextPositionalBranch(MultiscaleLocalOrderContextPositional
 
 
 def chunk_starts(length: int, chunk_size: int = 1000, overlap: int = 100) -> list[int]:
-    if length < 1 or chunk_size < 51 or not 0 <= overlap < chunk_size:
+    if length < 1 or chunk_size < 1 or not 0 <= overlap < chunk_size:
         raise ValueError("Invalid protein length or chunk configuration")
     if length <= chunk_size:
         return [0]
