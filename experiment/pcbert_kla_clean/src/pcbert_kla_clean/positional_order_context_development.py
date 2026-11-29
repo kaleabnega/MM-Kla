@@ -134,12 +134,14 @@ def predict_scores(model, local_tokens, records, bank, indices, device):
 
 def fit_model(local_tokens, records, bank, labels, train_idx, score_idx, device,
               seed, max_epochs, patience, selection_idx=None, fixed_epochs=None,
-              checkpoint_path=None, model_factory=OrderContextPositionalBranch):
+              checkpoint_path=None, model_factory=OrderContextPositionalBranch,
+              optimizer_factory=None):
     if selection_idx is None and (fixed_epochs is None or not 1 <= fixed_epochs <= max_epochs):
         raise ValueError("Refit requires a selected epoch")
     set_seed(seed)
     model = model_factory().to(device)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)
+    optimizer = (optimizer_factory(model) if optimizer_factory is not None else
+                 torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01))
     criterion = nn.BCEWithLogitsLoss(reduction="sum")
     generator = torch.Generator().manual_seed(seed)
     loader = DataLoader(TensorDataset(torch.as_tensor(train_idx)), batch_size=EFFECTIVE_BATCH,
