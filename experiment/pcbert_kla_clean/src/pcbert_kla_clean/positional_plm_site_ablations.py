@@ -81,6 +81,10 @@ class NoMultiscaleConvolutions(PLMSiteSkipPositionalBranch):
         return self.residue(local_tokens) + self.position(positions)[None, :, :]
 
 
+class SelectedSiteInputPositionalBranch(NoMultiscaleConvolutions):
+    """Validation-selected site-input model without multiscale convolutions."""
+
+
 class JointlySimplifiedSiteInput(nn.Module):
     """Mean-pooled local embeddings plus the ESM2 site state; no recurrent/attention/conv."""
 

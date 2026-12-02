@@ -4,7 +4,7 @@ import torch
 
 from pcbert_kla_clean.positional_plm_site_ablations import (
     JointlySimplifiedSiteInput, NoESM2Context, NoGlobalAttention,
-    NoMultiscaleConvolutions,
+    NoMultiscaleConvolutions, SelectedSiteInputPositionalBranch,
 )
 
 
@@ -57,6 +57,15 @@ class SiteAblationTests(unittest.TestCase):
                     first = model(self.local, self.proteins, self.lengths, self.sites)
                     second = model(self.local, altered, self.lengths, self.sites)
                 torch.testing.assert_close(first, second)
+
+    def test_selected_model_is_checkpoint_compatible_with_ablation(self):
+        ablation = NoMultiscaleConvolutions(8).eval()
+        selected = SelectedSiteInputPositionalBranch(8).eval()
+        selected.load_state_dict(ablation.state_dict(), strict=True)
+        with torch.no_grad():
+            expected = ablation(self.local, self.proteins, self.lengths, self.sites)
+            actual = selected(self.local, self.proteins, self.lengths, self.sites)
+        torch.testing.assert_close(actual, expected)
 
 
 if __name__ == "__main__":
