@@ -35,7 +35,8 @@ METRICS = ("AUPRC", "AUC", "MCC", "F1", "Pre", "Rec", "SP", "ACC")
 
 
 def extract_protein_bank(proteins: dict[str, str], snapshot: Path,
-                         device: torch.device) -> dict[str, torch.Tensor]:
+                         device: torch.device,
+                         profile: dict | None = None) -> dict[str, torch.Tensor]:
     if snapshot.name != MODEL_REVISION or not (snapshot / "model.safetensors").is_file():
         raise ValueError("Expected the pinned, locally cached ESM2-150M snapshot")
     tokenizer = AutoTokenizer.from_pretrained(snapshot, local_files_only=True)
@@ -44,6 +45,11 @@ def extract_protein_bank(proteins: dict[str, str], snapshot: Path,
     backbone.requires_grad_(False)
     if backbone.config.hidden_size != 640:
         raise ValueError("Unexpected ESM2 embedding width")
+    if profile is not None:
+        profile["backbone_parameters"] = sum(p.numel() for p in backbone.parameters())
+        profile["backbone_trainable_parameters"] = sum(
+            p.numel() for p in backbone.parameters() if p.requires_grad
+        )
 
     def encode_chunk(chunk: str) -> torch.Tensor:
         token_ids = tokenizer(chunk, return_tensors="pt", add_special_tokens=True)["input_ids"]
