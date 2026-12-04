@@ -99,11 +99,13 @@ def esm2_site_window_global(records, proteome: Path, snapshot: Path,
 
 def protbert_mean(records, snapshot: Path, device: torch.device,
                   batch_size: int) -> np.ndarray:
-    from transformers import AutoModel, AutoTokenizer
+    from transformers import AutoModel, BertTokenizer
 
     if snapshot.name != PROTBERT_REVISION or not (snapshot / "pytorch_model.bin").is_file():
         raise ValueError("Expected pinned, complete ProtBERT snapshot")
-    tokenizer = AutoTokenizer.from_pretrained(snapshot, local_files_only=True)
+    tokenizer = BertTokenizer.from_pretrained(
+        snapshot, local_files_only=True, do_lower_case=False,
+    )
     backbone = AutoModel.from_pretrained(snapshot, local_files_only=True,
                                          dtype=torch.float16).to(device).eval()
     backbone.requires_grad_(False)
