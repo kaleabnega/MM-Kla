@@ -85,6 +85,21 @@ class SelectedSiteInputPositionalBranch(NoMultiscaleConvolutions):
     """Validation-selected site-input model without multiscale convolutions."""
 
 
+class LocalOnlyNoConvolutions(NoESM2Context):
+    """Matched local-only control for the selected convolution-free model."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.local_scales = None
+        self.local_projection = None
+        self.local_norm = None
+        self.local_dropout = None
+
+    def encode_local(self, local_tokens: torch.Tensor) -> torch.Tensor:
+        positions = torch.arange(51, device=local_tokens.device)
+        return self.residue(local_tokens) + self.position(positions)[None, :, :]
+
+
 class JointlySimplifiedSiteInput(nn.Module):
     """Mean-pooled local embeddings plus the ESM2 site state; no recurrent/attention/conv."""
 

@@ -70,14 +70,14 @@ def save_result(output_dir: Path, model_name: str, rows, scores: np.ndarray,
 
 
 def evaluate_pcbert(name: str, run_dir: Path, lock: Path, output_dir: Path,
-                    device: torch.device) -> dict:
+                    device: torch.device, seed: int = 42) -> dict:
     runs = list((run_dir / "results/clear_lactyl/runs").glob("*/run_config.json"))
     if len(runs) != 1:
         raise ValueError(f"Expected exactly one saved {name} run")
     saved = runs[0].parent
     config = json.loads(runs[0].read_text())
     expected_architecture = "baseline" if name == "pcbert_kla" else "token_gated"
-    if (config["architecture"] != expected_architecture or config["seed"] != 42 or
+    if (config["architecture"] != expected_architecture or config["seed"] != seed or
             config["run"] != "clear-lactyl-development" or
             config["training_rows"] != 20599 or config["validation_rows"] != 2944 or
             not config["fixed_validation_partition"] or config["decision_threshold_used"] != 0.5 or
@@ -109,10 +109,10 @@ def evaluate_pcbert(name: str, run_dir: Path, lock: Path, output_dir: Path,
 
 
 def evaluate_deepkla(run_dir: Path, lock: Path, output_dir: Path,
-                     device: torch.device) -> dict:
+                     device: torch.device, seed: int = 42) -> dict:
     saved = run_dir / "results"
     prior = json.loads((saved / "report.json").read_text())
-    if (prior["architecture"] != "deepkla_aligned_pytorch" or prior["seed"] != 42 or
+    if (prior["architecture"] != "deepkla_aligned_pytorch" or prior["seed"] != seed or
             prior["train_rows"] != 20599 or prior["validation_rows"] != 2944):
         raise ValueError("Unexpected saved DeepKla configuration")
     development, val_idx, test = load_clear_lactyl(lock)
@@ -141,10 +141,10 @@ def evaluate_deepkla(run_dir: Path, lock: Path, output_dir: Path,
 
 
 def evaluate_hybrid(run_dir: Path, lock: Path, output_dir: Path,
-                    device: torch.device) -> dict:
+                    device: torch.device, seed: int = 42) -> dict:
     saved = run_dir / "results"
     prior = json.loads((saved / "run_report.json").read_text())
-    if (prior["mode"] != "development-only" or prior["seed"] != 42 or
+    if (prior["mode"] != "development-only" or prior["seed"] != seed or
             prior["benchmark_lock_sha256"] != sha256(lock) or prior["folds"] != 5 or
             prior["threshold"] != 0.5):
         raise ValueError("Unexpected saved HybridKla configuration")
