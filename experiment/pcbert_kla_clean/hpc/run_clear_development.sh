@@ -102,6 +102,7 @@ elif [[ "${RUN_MODEL}" == hybridkla_architecture_aligned ]]; then
         --benchmark-lock "${LOCK}" --resource-dir "${RESOURCE_DIR}" \
         --output-dir "${RUN_DIR}/results" --device cuda:0 --seed "${RUN_SEED}" \
         --esm-model facebook/esm2_t30_150M_UR50D \
+        --esm-revision a695f6045e2e32885fa60af20c13cb35398ce30c \
         --esm-epochs 40 --lstm-epochs 30 --feature-epochs 100 --meta-epochs 50 \
         --esm-batch-size 32 --lstm-batch-size 32 --feature-batch-size 2048 \
         --patience 6 --development-only

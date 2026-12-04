@@ -15,7 +15,7 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
 from pcbert_kla_clean.attentionkla_development import (  # noqa: E402
-    BASE_MODEL, BASE_REVISION, MAX_LENGTH, average_fold_logits, positive_probabilities,
+    BASE_MODEL, BASE_REVISION, MAX_LENGTH, positive_probabilities,
     predict_logits, validate_tokenized_windows,
 )
 from pcbert_kla_clean.clear_lactyl import load_clear_lactyl  # noqa: E402
@@ -189,32 +189,30 @@ def score_attention(args, device: torch.device, output: Path) -> dict:
     test_idx = np.arange(len(validation_idx), len(rows))
     result = {}
     for seed in SEEDS:
-        saved = (args.attention_42 if seed == 42 else
-                 args.comparator_root / "attentionkla" / f"seed_{seed}/development")
+        saved = args.comparator_root / "attentionkla" / f"seed_{seed}/development"
         report = json.loads((saved / "report.json").read_text())
         if (report["seed"] != seed or report["lock_sha256"] != sha256(args.lock) or
-                report["internal_test_scored"] or len(report["folds"]) != 5):
+                report["heldout_test_scored"] or report["ensemble_size"] != 1 or
+                report["decision_threshold"] != 0.5):
             raise ValueError(f"Incompatible AttentionKla report for seed {seed}")
-        val_logits, test_logits = [], []
-        for fold in range(1, 6):
-            base = AutoModelForSequenceClassification.from_pretrained(
-                BASE_MODEL, revision=BASE_REVISION, num_labels=2,
-                dtype=torch.bfloat16, local_files_only=True,
-            )
-            model = PeftModel.from_pretrained(base, saved / f"fold_{fold}/adapter").to(device).eval()
-            val_logits.append(predict_logits(model, ids, mask, val_idx, device))
-            test_logits.append(predict_logits(model, ids, mask, test_idx, device))
-            del model, base
-            torch.cuda.empty_cache()
-        val_scores = positive_probabilities(average_fold_logits(val_logits))
+        base = AutoModelForSequenceClassification.from_pretrained(
+            BASE_MODEL, revision=BASE_REVISION, num_labels=2,
+            dtype=torch.bfloat16, local_files_only=True,
+        )
+        model = PeftModel.from_pretrained(base, saved / "adapter").to(device).eval()
+        val_scores = positive_probabilities(predict_logits(model, ids, mask, val_idx, device))
+        verify_predictions(saved / "validation_predictions.csv", rows[:len(validation_idx)],
+                           val_scores)
         val_metrics = compute_binary_metrics(development.labels[validation_idx], val_scores, 0.5)
         if any(abs(val_metrics[metric] - report["validation_metrics"][metric]) > 1e-4
                for metric in METRICS):
             raise ValueError(f"AttentionKla validation checkpoint mismatch: seed {seed}")
-        scores = positive_probabilities(average_fold_logits(test_logits))
+        scores = positive_probabilities(predict_logits(model, ids, mask, test_idx, device))
         save_scores(output / f"attentionkla_seed_{seed}.csv", test.records, scores)
         result[str(seed)] = {"metrics": compute_binary_metrics(test.labels, scores, 0.5),
-                             "ensemble_size": 5, "development_report": str(saved / "report.json")}
+                             "ensemble_size": 1, "development_report": str(saved / "report.json")}
+        del model, base
+        torch.cuda.empty_cache()
     return result
 
 
@@ -282,7 +280,7 @@ def run(args) -> dict:
         }
     report = {"lock_sha256": sha256(args.lock), "seeds": list(SEEDS),
               "test_rows": len(test.records), "decision_threshold": 0.5,
-              "note": "Independent seed runs; predictions are not averaged across seeds. HybridKla and AttentionKla are five-network ensembles within each seed; other methods use one network per seed.",
+              "note": "Independent seed runs; predictions are not averaged across seeds. HybridKla retains its intrinsic multi-network ensemble; other methods use one network per seed.",
               "individual": result, "summary": summary}
     (args.output_root / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"summary": summary}, indent=2), flush=True)
@@ -293,7 +291,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("lock", "proteome", "snapshot", "ablation-root", "local-root",
                  "transkla-root", "transkla-source", "previous-root", "comparator-root",
-                 "attention-42", "output-root"):
+                 "output-root"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0")
     run(parser.parse_args())

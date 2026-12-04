@@ -25,7 +25,6 @@ ABLATIONS="${PROJECT_DIR}/outputs/hpc_positional_plm_site_ablations_five_seeds/r
 TRANSKLA="${PROJECT_DIR}/outputs/hpc_transkla_matched_five_seeds/results"
 COMPARATORS="${PROJECT_DIR}/outputs/hpc_r2_comparators_five_seeds"
 PREVIOUS="${PROJECT_DIR}/outputs/hpc_clear_lactyl_development"
-ATTENTION_42="${PROJECT_DIR}/outputs/hpc_clear_lactyl_final/attentionkla/seed_42/development"
 RUN_ROOT="${PROJECT_DIR}/outputs/hpc_r2_five_seed_heldout"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?Expected pushed commit is required}"
 
@@ -63,4 +62,4 @@ nvidia-smi
     --ablation-root "${ABLATIONS}" --local-root "${RUN_ROOT}/local_only" \
     --transkla-root "${TRANSKLA}" --transkla-source "${TRANSKLA_DIR}/train_TransKla.py" \
     --previous-root "${PREVIOUS}" --comparator-root "${COMPARATORS}" \
-    --attention-42 "${ATTENTION_42}" --output-root "${RUN_ROOT}/heldout" --device cuda:0
+    --output-root "${RUN_ROOT}/heldout" --device cuda:0

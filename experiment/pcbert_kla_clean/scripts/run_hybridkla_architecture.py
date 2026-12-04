@@ -447,10 +447,13 @@ def run(args: argparse.Namespace) -> dict:
         print("Full architecture-aligned training; validation only, no test inference.", flush=True)
     else:
         print("Full architecture-aligned training; internal test is scored only after selection.", flush=True)
-    from huggingface_hub import HfApi
     from transformers import AutoTokenizer
 
-    revision = HfApi().model_info(args.esm_model).sha
+    if args.esm_revision:
+        revision = args.esm_revision
+    else:
+        from huggingface_hub import HfApi
+        revision = HfApi().model_info(args.esm_model).sha
     if not revision or len(revision) != 40:
         raise ValueError("Could not pin ESM2 model revision")
     tokenizer = AutoTokenizer.from_pretrained(args.esm_model, revision=revision)
@@ -650,6 +653,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--esm-model", default="facebook/esm2_t30_150M_UR50D")
+    parser.add_argument("--esm-revision", default=None)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--esm-epochs", type=int, default=40)
     parser.add_argument("--lstm-epochs", type=int, default=30)
