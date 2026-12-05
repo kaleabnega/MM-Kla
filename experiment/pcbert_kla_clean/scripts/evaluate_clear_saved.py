@@ -45,6 +45,41 @@ def checked_metrics(labels: np.ndarray, scores: np.ndarray, prior: dict,
     return metrics
 
 
+def checked_pcbert_validation(saved: Path, records, indices: np.ndarray,
+                              labels: np.ndarray, scores: np.ndarray,
+                              prior: dict, name: str) -> dict[str, float]:
+    with (saved / "validation_predictions.csv").open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if len(rows) != len(indices) or len(scores) != len(indices):
+        raise ValueError(f"{name} saved validation row count changed")
+    archived = np.empty(len(rows), dtype=float)
+    for offset, (row, index) in enumerate(zip(rows, indices)):
+        record = records[int(index)]
+        if (row["name"] != record.name or int(row["position"]) != record.position or
+                row["sequence"] != record.sequence or
+                int(row["true_label"]) != int(labels[offset])):
+            raise ValueError(f"{name} saved validation site changed at row {offset}")
+        archived[offset] = float(row["score"])
+    archived_metrics = checked_metrics(labels, archived, prior, name)
+    if not np.isfinite(scores).all():
+        raise ValueError(f"Invalid {name} checkpoint validation scores")
+    max_drift = float(np.max(np.abs(scores - archived)))
+    if max_drift > 1e-3:
+        raise ValueError(f"{name} checkpoint scores differ from saved validation scores: "
+                         f"max drift {max_drift}")
+    current = compute_binary_metrics(labels, scores)
+    for metric in ("AUPRC", "AUC"):
+        if abs(current[metric] - archived_metrics[metric]) > 1e-4:
+            raise ValueError(f"{name} checkpoint validation {metric} changed")
+    flipped = (scores >= 0.5) != (archived >= 0.5)
+    if np.any(flipped & (np.maximum(np.abs(scores - 0.5),
+                                   np.abs(archived - 0.5)) > 1e-3)):
+        raise ValueError(f"{name} checkpoint predictions changed away from threshold")
+    print(f"{name} validation checkpoint verified: max score drift={max_drift:.6g}, "
+          f"threshold flips={int(flipped.sum())}", flush=True)
+    return archived_metrics
+
+
 def save_result(output_dir: Path, model_name: str, rows, scores: np.ndarray,
                 validation_metrics: dict, provenance: dict) -> dict:
     labels = np.asarray([int(row.label if hasattr(row, "label") else row["label"])
@@ -100,7 +135,9 @@ def evaluate_pcbert(name: str, run_dir: Path, lock: Path, output_dir: Path,
                               tokenizer, 4, False, config["max_length"], sequence_format)
     _, val_labels, val_scores = predict(model, val_loader, nn.BCELoss(), device)
     prior = json.loads((saved / "validation_metrics.json").read_text())
-    validation_metrics = checked_metrics(val_labels, val_scores, prior, name)
+    validation_metrics = checked_pcbert_validation(
+        saved, development.records, val_idx, val_labels, val_scores, prior, name,
+    )
     _, test_labels, test_scores = predict(model, test_loader, nn.BCELoss(), device)
     if not np.array_equal(test_labels.astype(int), test.labels):
         raise ValueError(f"{name} test row order changed")

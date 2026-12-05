@@ -25,7 +25,7 @@ ABLATIONS="${PROJECT_DIR}/outputs/hpc_positional_plm_site_ablations_five_seeds/r
 TRANSKLA="${PROJECT_DIR}/outputs/hpc_transkla_matched_five_seeds/results"
 COMPARATORS="${PROJECT_DIR}/outputs/hpc_r2_comparators_five_seeds"
 PREVIOUS="${PROJECT_DIR}/outputs/hpc_clear_lactyl_development"
-RUN_ROOT="${PROJECT_DIR}/outputs/hpc_r2_five_seed_heldout"
+RUN_ROOT="${RUN_ROOT:-${PROJECT_DIR}/outputs/hpc_r2_five_seed_heldout}"
 EXPECTED_COMMIT="${EXPECTED_COMMIT:?Expected pushed commit is required}"
 
 [[ "$(git -C "${REPO_DIR}" rev-parse HEAD)" == "${EXPECTED_COMMIT}" &&
@@ -49,6 +49,8 @@ export PYTHONPATH="${PROJECT_DIR}/src:${PROJECT_DIR}/scripts${PYTHONPATH:+:${PYT
 export HF_HUB_OFFLINE=1
 "${PYTHON}" -m unittest discover \
     -s "${PROJECT_DIR}/tests" -p test_r2_local_only_control.py -v
+"${PYTHON}" -m unittest discover \
+    -s "${PROJECT_DIR}/tests" -p test_clear_saved_evaluation.py -v
 mkdir -p "${RUN_ROOT}"
 printf 'job=%s\nnode=%s\ncommit=%s\nseeds=42,123,777,2025,3407\n' \
     "${SLURM_JOB_ID}" "${SLURMD_NODENAME}" "${EXPECTED_COMMIT}" > "${RUN_ROOT}/job_metadata.txt"
