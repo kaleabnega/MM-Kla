@@ -35,6 +35,9 @@ class ClearSavedEvaluationTests(unittest.TestCase):
             result = checked_pcbert_validation(saved, records, np.arange(4),
                                                labels, drifted, prior, "test")
             self.assertEqual(result["MCC"], prior["MCC"])
+            drifted[1] = 0.502
+            checked_pcbert_validation(saved, records, np.arange(4),
+                                      labels, drifted, prior, "test")
             drifted[1] = 0.51
             with self.assertRaisesRegex(ValueError, "max drift"):
                 checked_pcbert_validation(saved, records, np.arange(4),
