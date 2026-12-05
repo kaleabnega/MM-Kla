@@ -1,0 +1,123 @@
+{
+  "protocol": "CLEAR-disjoint KlaDB human evaluation, no model-score-based selection",
+  "negative_definition": "Unreported lysines; putative negatives, not confirmed non-Kla",
+  "homology_filter": "Bidirectional MMseqs2 >=30% identity, >=80% coverage of both full proteins, E<=0.001; exclude entire KlaDB homology group if any member hits any CLEAR protein",
+  "cross_dataset_hit_counts": {
+    "kladb_to_clear.tsv": 5078,
+    "clear_to_kladb.tsv": 5080
+  },
+  "shared_accessions": 3037,
+  "exact_window_overlap_accessions": 3046,
+  "cross_hit_accessions": 3222,
+  "excluded_kladb_homology_groups": 2602,
+  "residual_exact_windows": 0,
+  "negative_to_positive_ratio": 5,
+  "negative_sample_seed": 42,
+  "sample_rule": "Keep all eligible positives; rank eligible negatives by SHA-256(seed, accession, position, window), then take ratio times positive count",
+  "source_partition_counts_before_filter": {
+    "train": {
+      "rows": 123567,
+      "positives": 9970,
+      "putative_negatives": 113597,
+      "proteins": 2642,
+      "homology_groups": 2166
+    },
+    "validation": {
+      "rows": 17713,
+      "positives": 1436,
+      "putative_negatives": 16277,
+      "proteins": 380,
+      "homology_groups": 327
+    },
+    "internal_test": {
+      "rows": 35455,
+      "positives": 2864,
+      "putative_negatives": 32591,
+      "proteins": 751,
+      "homology_groups": 635
+    },
+    "external_test": {
+      "rows": 5095,
+      "positives": 254,
+      "putative_negatives": 4841,
+      "proteins": 81,
+      "homology_groups": 76
+    }
+  },
+  "source_partition_counts_after_filter": {
+    "train": {
+      "rows": 18207,
+      "positives": 555,
+      "putative_negatives": 17652,
+      "proteins": 374,
+      "homology_groups": 357
+    },
+    "validation": {
+      "rows": 3020,
+      "positives": 98,
+      "putative_negatives": 2922,
+      "proteins": 63,
+      "homology_groups": 61
+    },
+    "internal_test": {
+      "rows": 5988,
+      "positives": 152,
+      "putative_negatives": 5836,
+      "proteins": 120,
+      "homology_groups": 117
+    },
+    "external_test": {
+      "rows": 2990,
+      "positives": 244,
+      "putative_negatives": 2746,
+      "proteins": 72,
+      "homology_groups": 67
+    }
+  },
+  "cohorts": {
+    "study_external_full.csv": {
+      "rows": 2990,
+      "positives": 244,
+      "putative_negatives": 2746,
+      "proteins": 72,
+      "homology_groups": 67
+    },
+    "study_external_1to5.csv": {
+      "rows": 1464,
+      "positives": 244,
+      "putative_negatives": 1220,
+      "proteins": 72,
+      "homology_groups": 67
+    },
+    "pooled_exploratory_full.csv": {
+      "rows": 30205,
+      "positives": 1049,
+      "putative_negatives": 29156,
+      "proteins": 629,
+      "homology_groups": 602
+    },
+    "pooled_exploratory_1to5.csv": {
+      "rows": 6294,
+      "positives": 1049,
+      "putative_negatives": 5245,
+      "proteins": 629,
+      "homology_groups": 602
+    }
+  },
+  "interpretation": {
+    "study_external": "Original KlaDB study-held-out partition only; separately collected evidence relative to KlaDB development, but not proven independent of CLEAR curation or earlier project exploration",
+    "pooled_exploratory": "Includes KlaDB training, validation, internal test, and external test; not a study-held-out or untouched external test"
+  },
+  "input_sha256": {
+    "clear_manifest": "f3fbb6dddf346fd0086d693f783ec476ec802eb56586ed3225a2eda82f72551b",
+    "kladb_manifest": "2a46fd62b1d4d67ded1c31d8a9956f48eab6b7c33aba146f9d9f24c267b34748",
+    "kladb_to_clear_hits": "46cb4746463b878f55e6d42cbeeef05b8d06401a3562e196b033ba20da2f7a8e",
+    "clear_to_kladb_hits": "4650074ffd08f9ff02fe968b2328d2745b993d763e6ac2cc471fcb5e9bbfbc2e"
+  },
+  "output_sha256": {
+    "study_external_full.csv": "ea354cdf8d48a562dd5dfb7dc43237025ad7d60cf1c2bf5f4a6f7e6ebb078b71",
+    "study_external_1to5.csv": "befc840e0ad1d5c25a8c0ba05da0455d678c95778a35c32a6066b24da194e698",
+    "pooled_exploratory_full.csv": "4283b193b49c6075ddc012c4a661c246f01fd6c783850517ecf9e4ea12b49ba7",
+    "pooled_exploratory_1to5.csv": "e0fa71ed5a726ca55c71ab671dd1e0582473de86074b4d53abf342f158950bb8"
+  }
+}
