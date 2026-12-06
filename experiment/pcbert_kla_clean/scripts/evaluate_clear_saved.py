@@ -83,13 +83,14 @@ def checked_pcbert_validation(saved: Path, records, indices: np.ndarray,
 
 
 def save_result(output_dir: Path, model_name: str, rows, scores: np.ndarray,
-                validation_metrics: dict, provenance: dict) -> dict:
+                validation_metrics: dict, provenance: dict,
+                partition: str = "CLEAR-Lactyl internal held-out test") -> dict:
     labels = np.asarray([int(row.label if hasattr(row, "label") else row["label"])
                          for row in rows])
     if len(labels) != len(scores) or not np.isfinite(scores).all():
         raise ValueError(f"Invalid {model_name} test scores")
     metrics = {key: float(value) for key, value in compute_binary_metrics(labels, scores).items()}
-    result = {"model": model_name, "partition": "CLEAR-Lactyl internal held-out test",
+    result = {"model": model_name, "partition": partition,
               "rows": len(rows), "threshold": 0.5, "validation_metrics": validation_metrics,
               "test_metrics": metrics, "provenance": provenance}
     with (output_dir / f"{model_name}_predictions.csv").open("w", newline="") as handle:
@@ -107,7 +108,7 @@ def save_result(output_dir: Path, model_name: str, rows, scores: np.ndarray,
 
 
 def evaluate_pcbert(name: str, run_dir: Path, lock: Path, output_dir: Path,
-                    device: torch.device, seed: int = 42) -> dict:
+                    device: torch.device, seed: int = 42, external_test=None) -> dict:
     runs = list((run_dir / "results/clear_lactyl/runs").glob("*/run_config.json"))
     if len(runs) != 1:
         raise ValueError(f"Expected exactly one saved {name} run")
@@ -120,7 +121,8 @@ def evaluate_pcbert(name: str, run_dir: Path, lock: Path, output_dir: Path,
             not config["fixed_validation_partition"] or config["decision_threshold_used"] != 0.5 or
             config["selected_by"] != "AUPRC" or config.get("add_cksaap", False)):
         raise ValueError(f"Unexpected saved {name} configuration")
-    development, val_idx, test = load_clear_lactyl(lock)
+    development, val_idx, internal_test = load_clear_lactyl(lock)
+    test = internal_test if external_test is None else external_test
     train_count = int(val_idx[0])
     scaler = joblib.load(saved / "feature_scaler_development.joblib")
     tokenizer = load_tokenizer(config["model_name"], None)
@@ -144,17 +146,20 @@ def evaluate_pcbert(name: str, run_dir: Path, lock: Path, output_dir: Path,
     if not np.array_equal(test_labels.astype(int), test.labels):
         raise ValueError(f"{name} test row order changed")
     return save_result(output_dir, name, test.records, test_scores, validation_metrics,
-                       {"saved_run": str(saved), "selected_epoch": config["selected_epoch"]})
+                       {"saved_run": str(saved), "selected_epoch": config["selected_epoch"]},
+                       partition=("CLEAR-Lactyl internal held-out test" if external_test is None
+                                  else "CLEAR-disjoint KlaDB study-held-out 1:5"))
 
 
 def evaluate_deepkla(run_dir: Path, lock: Path, output_dir: Path,
-                     device: torch.device, seed: int = 42) -> dict:
+                     device: torch.device, seed: int = 42, external_test=None) -> dict:
     saved = run_dir / "results"
     prior = json.loads((saved / "report.json").read_text())
     if (prior["architecture"] != "deepkla_aligned_pytorch" or prior["seed"] != seed or
             prior["train_rows"] != 20599 or prior["validation_rows"] != 2944):
         raise ValueError("Unexpected saved DeepKla configuration")
-    development, val_idx, test = load_clear_lactyl(lock)
+    development, val_idx, internal_test = load_clear_lactyl(lock)
+    test = internal_test if external_test is None else external_test
     model = DeepKlaAligned().to(device)
     model.load_state_dict(torch.load(saved / "best_model.pt", map_location=device,
                                      weights_only=True), strict=True)
@@ -176,11 +181,13 @@ def evaluate_deepkla(run_dir: Path, lock: Path, output_dir: Path,
     test_scores = scores(test.records)
     return save_result(output_dir, "deepkla_aligned", test.records, test_scores,
                        validation_metrics,
-                       {"saved_run": str(saved), "selected_epoch": prior["selected_epoch"]})
+                       {"saved_run": str(saved), "selected_epoch": prior["selected_epoch"]},
+                       partition=("CLEAR-Lactyl internal held-out test" if external_test is None
+                                  else "CLEAR-disjoint KlaDB study-held-out 1:5"))
 
 
 def evaluate_hybrid(run_dir: Path, lock: Path, output_dir: Path,
-                    device: torch.device, seed: int = 42) -> dict:
+                    device: torch.device, seed: int = 42, external_test=None) -> dict:
     saved = run_dir / "results"
     prior = json.loads((saved / "run_report.json").read_text())
     if (prior["mode"] != "development-only" or prior["seed"] != seed or
@@ -188,7 +195,8 @@ def evaluate_hybrid(run_dir: Path, lock: Path, output_dir: Path,
             prior["threshold"] != 0.5):
         raise ValueError("Unexpected saved HybridKla configuration")
     partitions, _ = read_lock(lock)
-    rows = partitions["validation"] + partitions["internal_test"]
+    rows = partitions["validation"] + (partitions["internal_test"] if external_test is None
+                                        else external_test)
     validation_count = len(partitions["validation"])
     resources_dir = run_dir / "hybridkla_resources"
     for name, expected in RESOURCE_SHA256.items():
@@ -231,7 +239,9 @@ def evaluate_hybrid(run_dir: Path, lock: Path, output_dir: Path,
                                          prior["validation_metrics"], "hybridkla_aligned")
     return save_result(output_dir, "hybridkla_aligned", rows[validation_count:],
                        scores[validation_count:], validation_metrics,
-                       {"saved_run": str(saved), "model_revision": prior["model_revision"]})
+                       {"saved_run": str(saved), "model_revision": prior["model_revision"]},
+                       partition=("CLEAR-Lactyl internal held-out test" if external_test is None
+                                  else "CLEAR-disjoint KlaDB study-held-out 1:5"))
 
 
 def main() -> None:
