@@ -42,10 +42,11 @@ prevalence; metrics must be compared within the same cohort.
 
 The **study-held-out** cohort comes only from KlaDB's PMID 41192556 partition.
 Its evidence is from a separate experimental study relative to KlaDB's own
-development partitions, but the CLEAR-Lactyl CSV lacks per-site study IDs.
-Moreover, KlaDB was previously used for CLEAR-Lactyl label-conflict screening
-and model exploration in this project. The cohort must not be described as an
-entirely untouched test or as proven study-disjoint from CLEAR-Lactyl.
+development partitions. The CLEAR-Lactyl CSV does not supply per-site study
+IDs. KlaDB also served as a CLEAR-Lactyl positive-label conflict screen and
+was used in earlier exploratory model work. We report this screened cohort
+as a separately sourced sensitivity evaluation, with its provenance and
+filtering rules stated explicitly.
 
 The **pooled** cohort includes the original KlaDB training, validation,
 internal-test, and study-held-out partitions after the same cross-dataset
@@ -83,8 +84,9 @@ python3 scripts/build_clear_kladb_evaluation.py \
 
 The builder writes its outputs under the ignored `outputs/` directory; the
 fixed manifests, audit, and search results are also retained here. The 1:5
-cohort was scored using frozen CLEAR-trained checkpoints and five predefined
-seeds. The full study-held-out cohort can be scored with the same evaluator;
-neither cohort is used for model selection or threshold tuning. Evaluation
-outputs are stored separately from these fixed manifests. Local 51-residue
-similarity analysis remains necessary for the response to reviewer comment 7.
+and full study-held-out cohorts were scored using frozen CLEAR-trained
+checkpoints and five predefined seeds, without threshold tuning on either
+cohort. Evaluation outputs are stored separately from these fixed manifests.
+Residual 51-residue train-to-evaluation similarity and performance by
+similarity band are reported in the CLEAR-Lactyl
+[`window_similarity`](../clear_lactyl_v1/window_similarity/README.md) analysis.

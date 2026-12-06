@@ -73,6 +73,13 @@ contain the same rows because no training sampling was applied. Their SHA-256
 is `f3fbb6dddf346fd0086d693f783ec476ec802eb56586ed3225a2eda82f72551b`.
 `split_audit.json` stores the source checksums, split counts, and homology
 screen summary. These files are not model results.
+The tracked [`protein_group_assignments.csv`](protein_group_assignments.csv)
+provides the accession, connected homology group, partition, and class counts
+for each of the 4,402 retained proteins. Its SHA-256 is
+`eb4e23100d44a871f729f8daad2d87472204ded7de589bea461810caab58a740`.
+It can be regenerated from the locked manifest with
+`scripts/export_clear_split_assignments.py`; sequence windows remain in the
+source-derived manifest and are not duplicated in this assignment table.
 
 ## Residual Window Similarity
 
@@ -87,6 +94,8 @@ then evaluated within fixed local-identity bands: below 30%, 30--<50%,
 50--<70%, and at least 70%. Per-band site counts and positive prevalence are
 reported alongside performance because AUPRC depends on prevalence. This
 analysis covers the CLEAR held-out set and both screened KlaDB study cohorts.
+The per-site similarity scores and stratified metrics are available in the
+[`window_similarity` analysis](window_similarity/README.md).
 
 ## Reproduction
 
@@ -113,6 +122,10 @@ python3 scripts/lock_clear_lactyl.py \
   --preparation-audit outputs/clear_lactyl_preparation/preparation_audit.json \
   --homology-hits-tsv outputs/clear_lactyl_preparation/all_vs_all.tsv \
   --output-dir outputs/clear_lactyl_locked --seed 42
+
+python3 scripts/export_clear_split_assignments.py \
+  --lock outputs/clear_lactyl_locked/split_audit.json \
+  --output review_data/clear_lactyl_v1/protein_group_assignments.csv
 ```
 
 The raw data are available from the authors' repository; the reference
