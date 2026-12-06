@@ -44,7 +44,10 @@ from run_transkla_clear import (  # noqa: E402
 )
 
 
-PARTITION = "CLEAR-disjoint KlaDB study-held-out 1:5"
+COHORT_NAMES = {
+    "study_external_1to5.csv": "CLEAR-disjoint KlaDB study-held-out 1:5",
+    "study_external_full.csv": "CLEAR-disjoint KlaDB study-held-out full",
+}
 VARIANTS = {
     "selected_site_input": (SelectedSiteInputPositionalBranch, "no_multiscale_convolutions"),
     "jointly_simplified": (JointlySimplifiedSiteInput, "jointly_simplified"),
@@ -53,9 +56,9 @@ VARIANTS = {
 
 def load_external(manifest: Path, audit_path: Path, clear_lock: Path) -> tuple[list[dict], KlaSplit]:
     audit = json.loads(audit_path.read_text())
-    if (audit.get("protocol") != "CLEAR-disjoint KlaDB human evaluation, no model-score-based selection"
-            or sha256(manifest) != audit["output_sha256"][manifest.name]
-            or manifest.name != "study_external_1to5.csv"):
+    if (manifest.name not in COHORT_NAMES or
+            audit.get("protocol") != "CLEAR-disjoint KlaDB human evaluation, no model-score-based selection"
+            or sha256(manifest) != audit["output_sha256"][manifest.name]):
         raise ValueError("External manifest does not match the frozen study-held-out audit")
     with manifest.open(newline="") as handle:
         rows = list(csv.DictReader(handle))
@@ -64,7 +67,8 @@ def load_external(manifest: Path, audit_path: Path, clear_lock: Path) -> tuple[l
             sum(row["label"] == "1" for row in rows) != expected["positives"] or
             sum(row["label"] == "0" for row in rows) != expected["putative_negatives"] or
             len({row["accession"] for row in rows}) != expected["proteins"] or
-            audit["negative_to_positive_ratio"] != 5):
+            (manifest.name == "study_external_1to5.csv" and
+             audit["negative_to_positive_ratio"] != 5)):
         raise ValueError("External cohort counts differ from its frozen audit")
     clear_manifest = clear_lock.with_name("model_manifest.csv")
     clear_audit = json.loads(clear_lock.read_text())
@@ -294,15 +298,17 @@ def run(args) -> dict:
             for metric in METRICS
         }
     report = {
-        "partition": PARTITION, "source_study_pmid": "41192556",
+        "partition": COHORT_NAMES[args.external_manifest.name],
+        "source_study_pmid": "41192556",
         "external_manifest_sha256": sha256(args.external_manifest),
         "external_audit_sha256": sha256(args.external_audit),
         "clear_lock_sha256": sha256(args.lock), "seeds": list(SEEDS),
         "rows": len(external.records), "positives": int(external.labels.sum()),
         "putative_negatives": int((external.labels == 0).sum()),
         "decision_threshold": 0.5,
+        "positive_prevalence": float(external.labels.mean()),
         "note": "Frozen CLEAR-trained checkpoints, no KlaDB training or threshold selection. "
-                "The 1:5 cohort has an AUPRC prevalence baseline of 1/6. "
+                "AUPRC prevalence baseline equals the reported positive prevalence. "
                 "KlaDB was previously used in project exploration and CLEAR conflict screening; "
                 "this is a separate-source sensitivity test, not an untouched independent test. "
                 "HybridKla retains its intrinsic five-network ensemble; other methods use "

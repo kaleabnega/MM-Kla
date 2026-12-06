@@ -148,7 +148,7 @@ def evaluate_pcbert(name: str, run_dir: Path, lock: Path, output_dir: Path,
     return save_result(output_dir, name, test.records, test_scores, validation_metrics,
                        {"saved_run": str(saved), "selected_epoch": config["selected_epoch"]},
                        partition=("CLEAR-Lactyl internal held-out test" if external_test is None
-                                  else "CLEAR-disjoint KlaDB study-held-out 1:5"))
+                                  else "CLEAR-disjoint KlaDB study-held-out"))
 
 
 def evaluate_deepkla(run_dir: Path, lock: Path, output_dir: Path,
@@ -183,7 +183,7 @@ def evaluate_deepkla(run_dir: Path, lock: Path, output_dir: Path,
                        validation_metrics,
                        {"saved_run": str(saved), "selected_epoch": prior["selected_epoch"]},
                        partition=("CLEAR-Lactyl internal held-out test" if external_test is None
-                                  else "CLEAR-disjoint KlaDB study-held-out 1:5"))
+                                  else "CLEAR-disjoint KlaDB study-held-out"))
 
 
 def evaluate_hybrid(run_dir: Path, lock: Path, output_dir: Path,
@@ -241,7 +241,7 @@ def evaluate_hybrid(run_dir: Path, lock: Path, output_dir: Path,
                        scores[validation_count:], validation_metrics,
                        {"saved_run": str(saved), "model_revision": prior["model_revision"]},
                        partition=("CLEAR-Lactyl internal held-out test" if external_test is None
-                                  else "CLEAR-disjoint KlaDB study-held-out 1:5"))
+                                  else "CLEAR-disjoint KlaDB study-held-out"))
 
 
 def main() -> None:

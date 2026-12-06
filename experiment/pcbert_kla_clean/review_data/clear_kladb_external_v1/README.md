@@ -82,7 +82,9 @@ python3 scripts/build_clear_kladb_evaluation.py \
 ```
 
 The builder writes its outputs under the ignored `outputs/` directory; the
-fixed manifests, audit, and search results are also retained here. These
-cohorts have **not** yet been scored with the frozen models. A further local
-51-residue similarity analysis and provenance assessment are required for the
-full response to reviewer comment 7.
+fixed manifests, audit, and search results are also retained here. The 1:5
+cohort was scored using frozen CLEAR-trained checkpoints and five predefined
+seeds. The full study-held-out cohort can be scored with the same evaluator;
+neither cohort is used for model selection or threshold tuning. Evaluation
+outputs are stored separately from these fixed manifests. Local 51-residue
+similarity analysis remains necessary for the response to reviewer comment 7.
