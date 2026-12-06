@@ -74,6 +74,20 @@ is `f3fbb6dddf346fd0086d693f783ec476ec802eb56586ed3225a2eda82f72551b`.
 `split_audit.json` stores the source checksums, split counts, and homology
 screen summary. These files are not model results.
 
+## Residual Window Similarity
+
+`scripts/analyze_window_similarity.py` compares every held-out 51-residue
+window with all 20,599 training windows. It records the maximum identity
+under central-lysine alignment and the maximum ungapped local identity over
+shifts of up to ten residues, requiring at least 41 aligned residues. The
+latter measure captures substantial shifted matches that exact-window
+deduplication misses; it is not a gapped local-alignment score. Saved
+five-seed predictions are joined by accession, lysine position, and label,
+then evaluated within fixed local-identity bands: below 30%, 30--<50%,
+50--<70%, and at least 70%. Per-band site counts and positive prevalence are
+reported alongside performance because AUPRC depends on prevalence. This
+analysis covers the CLEAR held-out set and both screened KlaDB study cohorts.
+
 ## Reproduction
 
 From `experiment/pcbert_kla_clean/`:
