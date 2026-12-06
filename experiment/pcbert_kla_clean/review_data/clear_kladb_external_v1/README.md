@@ -54,6 +54,41 @@ filter. It is a secondary exploratory set, not a study-held-out independent
 test. It was prepared to assess whether adding those partitions materially
 changes the inference cohort; it must not be used to tune models or thresholds.
 
+## Ranking And Score Calibration
+
+The [frozen-score analysis](imbalance_analysis.json) reports precision among
+the top 25, 50, and 100 sites, recall and realized precision at thresholds
+selected on CLEAR-Lactyl validation, Brier score, and a ten-bin expected
+calibration error (ECE). It uses five predefined seeds for the selected
+site-input model, its jointly simplified control, and TransKla. The analysis
+also includes the balanced CLEAR-Lactyl held-out cohort for context.
+
+For each seed, the 80% and 90% precision thresholds were selected on CLEAR
+validation scores only. Among thresholds calling at least 30 validation sites
+and meeting the target precision, selection maximized validation recall.
+Neither KlaDB labels nor scores were used to choose these thresholds.
+Top-K ranking used fixed K values; score ties were resolved by manifest order,
+without consulting labels. All values below are five-seed means for the
+selected site-input model; individual runs and reliability-bin counts are in
+the JSON file.
+
+| Cohort | Prevalence | Precision@25 | Precision@100 | Realized precision / recall, validation 80% target | Realized precision / recall, validation 90% target | Brier | ECE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| CLEAR held-out | 0.4944 | 1.000 | 0.990 | 0.790 / 0.870 | 0.889 / 0.600 | 0.1278 | 0.0315 |
+| KlaDB study 1:5 | 0.1667 | 0.536 | 0.372 | 0.295 / 0.476 | 0.332 / 0.193 | 0.1897 | 0.1608 |
+| KlaDB study full | 0.0816 | 0.440 | 0.220 | 0.161 / 0.476 | 0.185 / 0.193 | 0.1620 | 0.1757 |
+
+Top-ranked KlaDB sites are enriched relative to cohort prevalence, but the
+validation-selected precision targets are not achieved on either KlaDB
+cohort. The Brier and ECE values assess the numeric scores against the
+available labels; they do not establish calibrated lactylation probabilities.
+KlaDB negative labels remain putative, and its source differs from the
+CLEAR-Lactyl training collection. The outputs are therefore described as
+**prediction scores**, not calibrated probabilities. The reproducible
+implementation is `scripts/analyze_imbalance_operating_points.py`, executed
+by Slurm job 3611 at commit `12e37a8` without model retraining or test-set
+threshold selection.
+
 ## Reproduction
 
 From `experiment/pcbert_kla_clean/`, with the pinned source inputs and locked
