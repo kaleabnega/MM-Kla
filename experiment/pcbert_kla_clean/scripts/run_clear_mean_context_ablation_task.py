@@ -18,7 +18,10 @@ import torch  # noqa: E402
 from pcbert_kla_clean.clear_lactyl import load_clear_lactyl  # noqa: E402
 from pcbert_kla_clean.metrics import compute_binary_metrics  # noqa: E402
 from pcbert_kla_clean.positional_global_development import load_verified_proteins  # noqa: E402
-from pcbert_kla_clean.positional_mean_context_ablations import FACTORIES  # noqa: E402
+from pcbert_kla_clean.positional_mean_context_ablations import FACTORIES as MEAN_FACTORIES  # noqa: E402
+from pcbert_kla_clean.positional_local_core_ablations import (  # noqa: E402
+    FACTORIES as LOCAL_FACTORIES, transform_local_tokens,
+)
 from pcbert_kla_clean.positional_order_context_development import fit_model  # noqa: E402
 from pcbert_kla_clean.source_study import sha256  # noqa: E402
 from pcbert_kla_clean.stacked_development import (  # noqa: E402
@@ -34,6 +37,8 @@ from run_clear_positional_plm_site_skip_five_seeds import SEEDS  # noqa: E402
 from run_clear_selected_site_followup_ablations import (  # noqa: E402
     report_paths, verify_local_only,
 )
+
+FACTORIES = {**MEAN_FACTORIES, **LOCAL_FACTORIES}
 
 
 def run(args) -> dict:
@@ -69,7 +74,7 @@ def run(args) -> dict:
     variant_root.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
     proteins = load_verified_proteins(args.proteome, split.records)
-    local_tokens = sequence_tokens(split.sequences)
+    local_tokens = transform_local_tokens(sequence_tokens(split.sequences), args.variant)
     bank = extract_protein_bank(proteins, args.checkpoint_snapshot, device)
     factory = FACTORIES[args.variant]
     reports = {}
@@ -132,6 +137,8 @@ def run(args) -> dict:
         "split": "validation", "heldout_test_scored": False,
         "lock_sha256": lock_hash, "proteome_sha256": proteome_hash,
         "protocol": "single network per seed; inner protein-grouped AUPRC epoch selection; full-training refit; fixed 0.5 threshold",
+        "local_input_transform": args.variant if args.variant in {
+            "masked_local_flanks", "shuffled_local_flanks"} else "none",
         "trainable_parameters": sum(p.numel() for p in factory().parameters()),
         "metrics": {
             "masked_mean_context": summarize(baseline_rows),
