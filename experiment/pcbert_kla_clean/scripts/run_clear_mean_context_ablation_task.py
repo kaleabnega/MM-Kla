@@ -22,6 +22,7 @@ from pcbert_kla_clean.positional_mean_context_ablations import FACTORIES as MEAN
 from pcbert_kla_clean.positional_local_core_ablations import (  # noqa: E402
     FACTORIES as LOCAL_FACTORIES, transform_local_tokens,
 )
+from pcbert_kla_clean.positional_protein_core_ablations import FACTORIES as PROTEIN_FACTORIES  # noqa: E402
 from pcbert_kla_clean.positional_order_context_development import fit_model  # noqa: E402
 from pcbert_kla_clean.source_study import sha256  # noqa: E402
 from pcbert_kla_clean.stacked_development import (  # noqa: E402
@@ -38,7 +39,7 @@ from run_clear_selected_site_followup_ablations import (  # noqa: E402
     report_paths, verify_local_only,
 )
 
-FACTORIES = {**MEAN_FACTORIES, **LOCAL_FACTORIES}
+FACTORIES = {**MEAN_FACTORIES, **LOCAL_FACTORIES, **PROTEIN_FACTORIES}
 
 
 def run(args) -> dict:
