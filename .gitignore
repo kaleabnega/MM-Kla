@@ -1,5 +1,7 @@
 .agents
 .codex
+artifacts/checkpoints/*/
+experiment/pcbert_kla_clean/examples/predictions.csv
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/

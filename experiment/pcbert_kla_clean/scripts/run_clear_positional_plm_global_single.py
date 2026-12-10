@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 import csv
 import json
 import sys
@@ -55,7 +56,9 @@ def extract_protein_bank(proteins: dict[str, str], snapshot: Path,
         token_ids = tokenizer(chunk, return_tensors="pt", add_special_tokens=True)["input_ids"]
         if token_ids.shape != (1, len(chunk) + 2):
             raise ValueError("Tokenization does not align with residue positions")
-        with torch.inference_mode(), torch.autocast(device_type="cuda", dtype=torch.float16):
+        autocast = (torch.autocast(device_type="cuda", dtype=torch.float16)
+                    if device.type == "cuda" else nullcontext())
+        with torch.inference_mode(), autocast:
             states = backbone(input_ids=token_ids.to(device)).last_hidden_state[0, 1:-1]
         return states.detach().to(dtype=torch.float16, device="cpu")
 
@@ -65,7 +68,8 @@ def extract_protein_bank(proteins: dict[str, str], snapshot: Path,
         if count % 100 == 0 or count == len(proteins):
             print(f"Encoded proteins: {count}/{len(proteins)}", flush=True)
     del backbone
-    torch.cuda.empty_cache()
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
     return bank
 
 

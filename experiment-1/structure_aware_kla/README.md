@@ -1,9 +1,10 @@
 # Dataset Provenance and Structure-Aware Feasibility Audit
 
 This directory contains a supplementary audit of the public PCBert-Kla/DeepKla
-benchmark provenance. It is not part of the active token-gated model training
-pipeline in `experiment/pcbert_kla_clean/`, but it documents why a full
-structure-aware extension was not used as the main proposed method.
+benchmark provenance. It is historical research material, not part of the
+selected SiteContext-Kla training or inference pipeline in
+`experiment/pcbert_kla_clean/`. Its original paths and outputs are retained
+so that the source-provenance analyses remain auditable.
 
 ## Purpose
 
