@@ -1,0 +1,27 @@
+{
+  "model": "ablation mean_protein_context of single ESM2 site-input model",
+  "seed": 42,
+  "training_seed": 143,
+  "esm2_revision": "a695f6045e2e32885fa60af20c13cb35398ce30c",
+  "lock_sha256": "7bf570becb2fc2dcf3878d20d7bb8ed276dd7ddc8658c23b664a0a39b8388d00",
+  "proteome_sha256": "64299d01e8f41fb6ef03cdf7ec051d3d4e5f041003b6b0fa75b09d439af79dce",
+  "training_rows": 20599,
+  "selection_train_rows": 16468,
+  "selection_rows": 4131,
+  "validation_rows": 2944,
+  "selected_epoch": 3,
+  "selection_auprc": 0.8803368081506993,
+  "validation_metrics": {
+    "ACC": 0.8237092391304348,
+    "Rec": 0.8211103495544894,
+    "Pre": 0.8228021978021978,
+    "AUC": 0.9054552839336939,
+    "MCC": 0.6473859737759443,
+    "F1": 0.8219554030874786,
+    "SP": 0.8262626262626263,
+    "AUPRC": 0.8996370805045086
+  },
+  "decision_threshold": 0.5,
+  "ensemble_size": 1,
+  "heldout_test_scored": false
+}

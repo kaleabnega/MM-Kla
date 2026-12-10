@@ -1,11 +1,12 @@
 # SiteContext-Kla inference
 
 `proteins.fasta` contains the complete reference sequence for one validation
-protein, and `sites.csv` names two one-based candidate lysine positions. The
-output schema and reference scores for the saved seed-42 checkpoint are in
-`reference_scores_seed_42.csv`. The example scores come from the checkpoint's
-saved validation predictions; small numerical differences can occur across
-hardware or library versions.
+protein, and `sites.csv` names two one-based candidate lysine positions.
+`example_output.csv` is the output of this command with the seed-42 checkpoint
+on the study's Slurm GPU environment. The checkpoint's original saved
+validation scores are in `reference_scores_seed_42.csv`; the two outputs
+differ by less than 0.00003 due to numerical execution differences. Small
+differences can also occur across hardware or library versions.
 
 From `experiment/pcbert_kla_clean` after installing `requirements.txt`:
 

@@ -1,6 +1,8 @@
 .agents
 .codex
 artifacts/checkpoints/*/
+!artifacts/checkpoints/sitecontext-kla/
+artifacts/checkpoints/sitecontext-kla/*/validation_predictions.csv
 experiment/pcbert_kla_clean/examples/predictions.csv
 __pycache__/
 *.py[cod]

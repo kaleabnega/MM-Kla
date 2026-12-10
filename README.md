@@ -33,8 +33,9 @@ limitations. Putative negatives are not experimentally verified negatives.
 ## Predict new sites
 
 Install the dependencies in `experiment/pcbert_kla_clean/requirements.txt`.
-The inference command requires a fitted SiteContext-Kla checkpoint and the
-pinned `facebook/esm2_t30_150M_UR50D` snapshot. Its input is a FASTA of
+The inference command uses one of the five fitted SiteContext-Kla checkpoints
+versioned in `artifacts/checkpoints/sitecontext-kla/` and the pinned
+`facebook/esm2_t30_150M_UR50D` snapshot. Its input is a FASTA of
 full-length proteins and a CSV of one-based candidate lysine positions; its
 output is a CSV of prediction scores. See the
 [inference guide](experiment/pcbert_kla_clean/examples/README.md) for a

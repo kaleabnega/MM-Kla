@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import csv
 import sys
 import tempfile
 import unittest
@@ -24,6 +25,14 @@ class InputTests(unittest.TestCase):
         self.assertEqual([(site.name, site.position) for site in sites],
                          [("O75531", 32), ("O75531", 54)])
         self.assertTrue(all(site.sequence[25] == "K" for site in sites))
+        with (examples / "example_output.csv").open(newline="") as handle:
+            output = list(csv.DictReader(handle))
+        self.assertEqual([(row["accession"], int(row["position_1based"])) for row in output],
+                         [(site.name, site.position) for site in sites])
+        with (examples / "reference_scores_seed_42.csv").open(newline="") as handle:
+            reference = list(csv.DictReader(handle))
+        self.assertTrue(all(abs(float(actual["score"]) - float(saved["score"])) < 1e-3
+                            for actual, saved in zip(output, reference)))
 
     def test_rejects_missing_protein_and_non_lysine(self):
         examples = SCRIPT.parents[1] / "examples"

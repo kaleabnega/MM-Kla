@@ -2,19 +2,21 @@
 
 This catalog distinguishes fitted weights from pretrained backbones and
 generated predictions. The five SiteContext-Kla refit checkpoints are staged
-locally at `sitecontext-kla/seed_<seed>/model.pt`, with their training reports
-and validation scores. The fitted local-only, protein-context-only, TransKla,
+at `sitecontext-kla/seed_<seed>/model.pt`, with their training reports. These
+five selected-model weights and reports are versioned in Git. Their original
+validation predictions are retained locally but not versioned. The fitted
+local-only, protein-context-only, TransKla,
 DeepKla, AttentionKla, PCBert-Kla, and conventional baseline artifacts are
-also staged in directories named after each model. These binaries are ignored
-by Git; only the catalog and primary-model checksum file are versioned. Verify
-the SiteContext-Kla copy with
+also staged locally in directories named after each model. Their binaries are
+ignored by Git. Verify the selected-model copy with
 `sha256sum -c SHA256SUMS` from this directory.
 
 HybridKla's five 41-file ensembles remain in the HPC experiment store because
-their combined checkpoint footprint exceeds local free disk space. No binary
-checkpoint is included in a Git clone or available as a public download from
-this repository. An artifact repository must be supplied for independent
-use of the fitted models; do not treat the catalog itself as a weight release.
+their combined checkpoint footprint exceeds local free disk space. Comparator
+weights are not included in a Git clone or available as a public download
+from this repository. An artifact repository must be supplied for independent
+use of those fitted comparators; do not treat this catalog as their weight
+release.
 
 All paths below are relative to
 `experiment/pcbert_kla_clean/outputs/` in the HPC working copy. The five
